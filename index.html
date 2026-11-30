@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Pro Forex v2</title>
+  <title>Pro Forex v3</title>
   <style>
     :root { --bg: #ffffff; --bg2: #f0f3fa; --text: #131722; --subtext: #787b86; --border: #e0e3eb; --accent: #2962ff; }
     body.dark { --bg: #131722; --bg2: #1e222d; --text: #d1d4dc; --subtext: #787b86; --border: #2a2e39; --accent: #2962ff; }
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; user-select: none; }
     body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
     .screen { flex: 1; display: none; flex-direction: column; overflow: hidden; }
     .screen.active { display: flex; }
@@ -20,7 +20,7 @@
     .wl-sym { font-size: 16px; font-weight: 700; }
     .wl-desc { font-size: 12px; color: var(--subtext); margin-top: 2px; }
     .wl-right { text-align: right; }
-    .wl-price { font-size: 16px; font-weight: 700; }
+    .wl-price { font-size: 15px; font-weight: 700; }
     .wl-chg { font-size: 12px; font-weight: 600; margin-top: 2px; color: #089981; }
     .chart-top { padding: 6px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
     .sym-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
@@ -29,31 +29,57 @@
     canvas { display: block; width: 100%; height: 100%; touch-action: none; }
     .chart-bottom-bar { display: flex; align-items: center; padding: 6px 10px; border-top: 1px solid var(--border); background: var(--bg); }
     .tf-scroll { display: flex; gap: 4px; overflow-x: auto; flex: 1; }
-    .tf-scroll::-webkit-scrollbar { display: none; }
     .tf-btn { background: transparent; color: var(--text); border: none; padding: 6px 9px; border-radius: 6px; font-size: 13px; font-weight: 700; white-space: nowrap; }
     .tf-btn.active { background: var(--bg2); color: var(--accent); }
     .icon-btn { background: var(--bg2); color: var(--text); border: none; padding: 7px 10px; border-radius: 6px; font-size: 13px; font-weight: 700; }
     .nav-bar { display: flex; border-top: 1px solid var(--border); background: var(--bg); height: 54px; }
     .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 600; color: var(--subtext); border: none; background: transparent; }
     .nav-item.active { color: var(--text); }
-    .nav-icon { font-size: 18px; }
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 50; align-items: flex-end; }
     .modal.show { display: flex; }
-    .modal-box { background: var(--bg); width: 100%; border-radius: 16px 16px 0 0; padding: 18px; max-height: 80vh; overflow-y: auto; }
+    .modal-box { background: var(--bg); width: 100%; border-radius: 16px 16px 0 0; padding: 18px; }
     .modal-title { font-size: 17px; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; }
     .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
     .preset-btn { padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg2); color: var(--text); font-weight: 600; font-size: 13px; }
     .color-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
-    input[type="color"] { width: 40px; height: 28px; border: none; background: none; }
   </style>
 </head>
 <body>
   <div id="watchlistScreen" class="screen active">
     <div class="wl-header">
-      <span>Watchlist <small style="font-size:12px;color:#2962ff;">v2.0</small></span>
+      <span>Watchlist <small style="font-size:12px;color:#2962ff;">v3.0</small></span>
       <button class="icon-btn" onclick="toggleTheme()">🌗 Mavzu</button>
     </div>
-    <div class="wl-list" id="wlContainer"></div>
+    <div class="wl-list">
+      <div class="wl-item" onclick="selectSymbol('XAU/USD','XAUUSD')">
+        <div class="wl-left"><div class="wl-icon" style="background:#f59e0b">AU</div><div><div class="wl-sym">XAUUSD</div><div class="wl-desc">Gold Spot / U.S. Dollar</div></div></div>
+        <div class="wl-right"><div class="wl-price" id="p_XAUUSD">Ochish ➔</div><div class="wl-chg">Metals</div></div>
+      </div>
+      <div class="wl-item" onclick="selectSymbol('EUR/USD','EURUSD')">
+        <div class="wl-left"><div class="wl-icon" style="background:#2962ff">EU</div><div><div class="wl-sym">EURUSD</div><div class="wl-desc">Euro / U.S. Dollar</div></div></div>
+        <div class="wl-right"><div class="wl-price" id="p_EURUSD">Ochish ➔</div><div class="wl-chg">Forex</div></div>
+      </div>
+      <div class="wl-item" onclick="selectSymbol('GBP/USD','GBPUSD')">
+        <div class="wl-left"><div class="wl-icon" style="background:#8b5cf6">GU</div><div><div class="wl-sym">GBPUSD</div><div class="wl-desc">British Pound / U.S. Dollar</div></div></div>
+        <div class="wl-right"><div class="wl-price" id="p_GBPUSD">Ochish ➔</div><div class="wl-chg">Forex</div></div>
+      </div>
+      <div class="wl-item" onclick="selectSymbol('USD/CAD','USDCAD')">
+        <div class="wl-left"><div class="wl-icon" style="background:#ef4444">UC</div><div><div class="wl-sym">USDCAD</div><div class="wl-desc">U.S. Dollar / Canadian Dollar</div></div></div>
+        <div class="wl-right"><div class="wl-price" id="p_USDCAD">Ochish ➔</div><div class="wl-chg">Forex</div></div>
+      </div>
+      <div class="wl-item" onclick="selectSymbol('USD/JPY','USDJPY')">
+        <div class="wl-left"><div class="wl-icon" style="background:#10b981">UJ</div><div><div class="wl-sym">USDJPY</div><div class="wl-desc">U.S. Dollar / Japanese Yen</div></div></div>
+        <div class="wl-right"><div class="wl-price" id="p_USDJPY">Ochish ➔</div><div class="wl-chg">Forex</div></div>
+      </div>
+      <div class="wl-item" onclick="selectSymbol('GBP/JPY','GBPJPY')">
+        <div class="wl-left"><div class="wl-icon" style="background:#ec4899">GJ</div><div><div class="wl-sym">GBPJPY</div><div class="wl-desc">British Pound / Japanese Yen</div></div></div>
+        <div class="wl-right"><div class="wl-price" id="p_GBPJPY">Ochish ➔</div><div class="wl-chg">Forex</div></div>
+      </div>
+      <div class="wl-item" onclick="selectSymbol('BTC/USD','BTCUSDT')">
+        <div class="wl-left"><div class="wl-icon" style="background:#f97316">₿</div><div><div class="wl-sym">BTCUSDT</div><div class="wl-desc">Bitcoin / U.S. Dollar</div></div></div>
+        <div class="wl-right"><div class="wl-price" id="p_BTCUSDT">Ochish ➔</div><div class="wl-chg">Crypto</div></div>
+      </div>
+    </div>
   </div>
 
   <div id="chartScreen" class="screen">
@@ -72,8 +98,8 @@
   </div>
 
   <div class="nav-bar">
-    <button class="nav-item active" id="navWl" onclick="switchTab('watchlist')"><span class="nav-icon">📋</span><span>Watchlist</span></button>
-    <button class="nav-item" id="navChart" onclick="switchTab('chart')"><span class="nav-icon">📈</span><span>Chart</span></button>
+    <button class="nav-item active" id="navWl" onclick="switchTab('watchlist')"><span style="font-size:18px;">📋</span><span>Watchlist</span></button>
+    <button class="nav-item" id="navChart" onclick="switchTab('chart')"><span style="font-size:18px;">📈</span><span>Chart</span></button>
   </div>
 
   <div id="colorModal" class="modal" onclick="if(event.target===this) closeColorModal()">
@@ -94,59 +120,15 @@
 
 <script>
   var API_KEY = "43610fe245264afcbb34bd2de66592e0";
-  var SYMBOLS = [
-    { id: 'XAU/USD', name: 'XAUUSD', desc: 'Gold Spot / U.S. Dollar', color: '#f59e0b', badge: 'AU' },
-    { id: 'EUR/USD', name: 'EURUSD', desc: 'Euro / U.S. Dollar', color: '#2962ff', badge: 'EU' },
-    { id: 'GBP/USD', name: 'GBPUSD', desc: 'British Pound / U.S. Dollar', color: '#8b5cf6', badge: 'GU' },
-    { id: 'USD/CAD', name: 'USDCAD', desc: 'U.S. Dollar / Canadian Dollar', color: '#ef4444', badge: 'UC' },
-    { id: 'USD/JPY', name: 'USDJPY', desc: 'U.S. Dollar / Japanese Yen', color: '#10b981', badge: 'UJ' },
-    { id: 'GBP/JPY', name: 'GBPJPY', desc: 'British Pound / Japanese Yen', color: '#ec4899', badge: 'GJ' },
-    { id: 'BTC/USD', name: 'BTCUSDT', desc: 'Bitcoin / U.S. Dollar', color: '#f97316', badge: '₿' }
+  var TFS = [
+    ['M1',1],['M2',2],['M5',5],['M10',10],['M15',15],['M30',30],
+    ['H1',60],['H2',120],['H4',240],['H8',480],['H12',720],
+    ['D1',1440],['D2',2880],['D4',5760],['W1',10080],['W2',20160],['1M',43200]
   ];
-  var TIMEFRAMES = [
-    { name: 'M1', min: 1 }, { name: 'M2', min: 2 }, { name: 'M5', min: 5 },
-    { name: 'M10', min: 10 }, { name: 'M15', min: 15 }, { name: 'M30', min: 30 },
-    { name: 'H1', min: 60 }, { name: 'H2', min: 120 }, { name: 'H4', min: 240 },
-    { name: 'H8', min: 480 }, { name: 'H12', min: 720 }, { name: 'D1', min: 1440 },
-    { name: 'D2', min: 2880 }, { name: 'D4', min: 5760 }, { name: 'W1', min: 10080 },
-    { name: 'W2', min: 20160 }, { name: '1M', min: 43200 }
-  ];
-
-  var activeSym = 'XAU/USD', currentTF = 15, baseCandles = [], displayCandles = [];
+  var activeSym = 'XAU/USD', activeName = 'XAUUSD', currentTF = 15;
+  var baseCandles = [], displayCandles = [];
   var isDark = localStorage.getItem('tv_dark') === '1';
   var candleColors = JSON.parse(localStorage.getItem('tv_colors') || '{"up":"#089981","down":"#f23645","wUp":"#089981","wDown":"#f23645"}');
   var offsetCandles = 0, candleWidth = 8;
 
-  if (isDark) document.body.classList.add('dark');
-
-  // Watchlistni darhol chizish
-  var wlHtml = '';
-  for (var i = 0; i < SYMBOLS.length; i++) {
-    var s = SYMBOLS[i];
-    wlHtml += '<div class="wl-item" onclick="selectSymbol(\'' + s.id + '\',\'' + s.name + '\')">' +
-      '<div class="wl-left"><div class="wl-icon" style="background:' + s.color + '">' + s.badge + '</div>' +
-      '<div><div class="wl-sym">' + s.name + '</div><div class="wl-desc">' + s.desc + '</div></div></div>' +
-      '<div class="wl-right"><div class="wl-price" id="p_' + s.name + '">Ochish ➔</div><div class="wl-chg">Forex / Spot</div></div></div>';
-  }
-  document.getElementById('wlContainer').innerHTML = wlHtml;
-
-  // Taymfreymlarni chizish
-  var tfHtml = '';
-  for (var j = 0; j < TIMEFRAMES.length; j++) {
-    var tf = TIMEFRAMES[j];
-    tfHtml += '<button class="tf-btn' + (tf.min === currentTF ? ' active' : '') + '" id="tf_' + tf.min + '" onclick="selectTF(' + tf.min + ')">' + tf.name + '</button>';
-  }
-  document.getElementById('tfBar').innerHTML = tfHtml;
-
-  function selectSymbol(id, name) {
-    activeSym = id;
-    document.getElementById('activeSymTitle').innerText = name;
-    switchTab('chart');
-    loadData();
-  }
-
-  function selectTF(min) {
-    var btns = document.querySelectorAll('.tf-btn');
-    for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
-    document.getElementById('tf_' + min).classList.add('active');
-        
+                                
