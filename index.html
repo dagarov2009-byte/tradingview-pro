@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Pro Forex</title>
+  <script src="lightweight-charts.js"></script>
+  <style>
+    :root {
+      --bg: #ffffff; --bg2: #f0f3fa; --text: #131722; --subtext: #787b86; --border: #e0e3eb; --accent: #2962ff;
+    }
+    body.dark {
+      --bg: #131722; --bg2: #1e222d; --text: #d1d4dc; --subtext: #787b86; --border: #2a2e39; --accent: #2962ff;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .screen { flex: 1; display: none; flex-direction: column; overflow: hidden; }
+    .screen.active { display: flex; }
+    .wl-header { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); font-size: 20px; font-weight: 700; }
+    .wl-list { flex: 1; overflow-y: auto; }
+    .wl-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .wl-item:active { background: var(--bg2); }
+    .wl-left { display: flex; align-items: center; gap: 12px; }
+    .wl-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: #fff; }
+    .wl-sym { font-size: 16px; font-weight: 700; }
+    .wl-desc { font-size: 12px; color: var(--subtext); margin-top: 2px; }
+    .wl-right { text-align: right; }
+    .wl-price { font-size: 16px; font-weight: 700; }
+    .wl-chg { font-size: 12px; font-weight: 600; margin-top: 2px; color: var(--subtext); }
+    .chart-top { padding: 6px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+    .sym-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #089981; }
+    .chart-wrap { flex: 1; position: relative; width: 100%; }
+    #chartContainer { width: 100%; height: 100%; }
+    .chart-bottom-bar { display: flex; align-items: center; padding: 6px 10px; border-top: 1px solid var(--border); background: var(--bg); }
+    .tf-scroll { display: flex; gap: 4px; overflow-x: auto; flex: 1; }
+    .tf-scroll::-webkit-scrollbar { display: none; }
+    .tf-btn { background: transparent; color: var(--text); border: none; padding: 6px 9px; border-radius: 6px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .tf-btn.active { background: var(--bg2); color: var(--accent); }
+    .icon-btn { background: var(--bg2); color: var(--text); border: none; padding: 7px 10px; border-radius: 6px; font-size: 13px; font-weight: 700; }
+    .nav-bar { display: flex; border-top: 1px solid var(--border); background: var(--bg); height: 54px; }
+    .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 600; color: var(--subtext); border: none; background: transparent; }
+    .nav-item.active { color: var(--text); }
+    .nav-icon { font-size: 18px; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 50; align-items: flex-end; }
+    .modal.show { display: flex; }
+    .modal-box { background: var(--bg); width: 100%; border-radius: 16px 16px 0 0; padding: 18px; max-height: 80vh; overflow-y: auto; }
+    .modal-title { font-size: 17px; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; }
+    .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .preset-btn { padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg2); color: var(--text); font-weight: 600; font-size: 13px; }
+    .color-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    input[type="color"] { width: 40px; height: 28px; border: none; background: none; }
+  </style>
+</head>
+<body>
+  <div id="watchlistScreen" class="screen active">
+    <div class="wl-header">
+      <span>Watchlist</span>
+      <button class="icon-btn" onclick="toggleTheme()">🌗 Mavzu</button>
+    </div>
+    <div class="wl-list" id="wlContainer"></div>
+  </div>
+
+  <div id="chartScreen" class="screen">
+    <div class="chart-top">
+      <div>
+        <div class="sym-title"><span class="live-dot"></span> <span id="activeSymTitle">XAUUSD</span></div>
+        <div style="font-size:11px; color:var(--subtext);" id="statusText">Yuklanmoqda...</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="icon-btn" onclick="openColorModal()">🎨 Shamlar</button>
+        <button class="icon-btn" onclick="toggleTheme()">🌗</button>
+      </div>
+    </div>
+    <div class="chart-wrap"><div id="chartContainer"></div></div>
+    <div class="chart-bottom-bar"><div class="tf-scroll" id="tfBar"></div></div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="nav-item active" id="navWl" onclick="switchTab('watchlist')"><span class="nav-icon">📋</span><span>Watchlist</span></button>
+    <button class="nav-item" id="navChart" onclick="switchTab('chart')"><span class="nav-icon">📈</span><span>Chart</span></button>
+  </div>
+
+  <div id="colorModal" class="modal" onclick="if(event.target===this) closeColorModal()">
+    <div class="modal-box">
+      <div class="modal-title"><span>Sham ranglari</span><span onclick="closeColorModal()" style="cursor:pointer;">✖</span></div>
+      <div class="preset-grid">
+        <button class="preset-btn" onclick="applyPreset('#089981','#f23645','#089981','#f23645')">🟢🔴 Klassik TV</button>
+        <button class="preset-btn" onclick="applyPreset('#ffffff','#131722','#131722','#131722')">⚪⚫ ICT Oq/Qora</button>
+        <button class="preset-btn" onclick="applyPreset('#2962ff','#e91e63','#2962ff','#e91e63')">🔵🌸 Ko‘k / Pushti</button>
+        <button class="preset-btn" onclick="applyPreset('#00bcd4','#ff9800','#00bcd4','#ff9800')">🩵🟠 Firuza / Zarg‘aldoq</button>
+      </div>
+      <div class="color-row"><span>O‘suvchi tana</span><input type="color" id="cUp" onchange="updateCustomColors()"></div>
+      <div class="color-row"><span>Tushuvchi tana</span><input type="color" id="cDown" onchange="updateCustomColors()"></div>
+      <div class="color-row"><span>O‘suvchi pilik</span><input type="color" id="wUp" onchange="updateCustomColors()"></div>
+      <div class="color-row"><span>Tushuvchi pilik</span><input type="color" id="wDown" onchange="updateCustomColors()"></div>
+    </div>
+  </div>
+
+<script>
+  const API_KEY = "43610fe245264afcbb34bd2de66592e0";
+  const SYMBOLS = [
+    { id: 'XAU/USD', name: 'XAUUSD', desc: 'Gold Spot / U.S. Dollar', color: '#f59e0b', badge: 'AU' },
+    { id: 'EUR/USD', name: 'EURUSD', desc: 'Euro / U.S. Dollar', color: '#2962ff', badge: 'EU' },
+    { id: 'GBP/USD', name: 'GBPUSD', desc: 'British Pound / U.S. Dollar', color: '#8b5cf6', badge: 'GU' },
+    { id: 'USD/CAD', name: 'USDCAD', desc: 'U.S. Dollar / Canadian Dollar', color: '#ef4444', badge: 'UC' },
+    { id: 'USD/JPY', name: 'USDJPY', desc: 'U.S. Dollar / Japanese Yen', color: '#10b981', badge: 'UJ' },
+    { id: 'GBP/JPY', name: 'GBPJPY', desc: 'British Pound / Japanese Yen', color: '#ec4899', badge: 'GJ' },
+    { id: 'BTC/USD', name: 'BTCUSDT', desc: 'Bitcoin / U.S. Dollar', color: '#f97316', badge: '₿' }
+  ];
+  const TIMEFRAMES = [
+    { name: 'M1', min: 1 }, { name: 'M2', min: 2 }, { name: 'M5', min: 5 },
+    { name: 'M10', min: 10 }, { name: 'M15', min: 15 }, { name: 'M30', min: 30 },
+    { name: 'H1', min: 60 }, { name: 'H2', min: 120 }, { name: 'H4', min: 240 },
+    { name: 'H8', min: 480 }, { name: 'H12', min: 720 }, { name: 'D1', min: 1440 },
+    { name: 'D2', min: 2880 }, { name: 'D4', min: 5760 }, { name: 'W1', min: 10080 },
+    { name: 'W2', min: 20160 }, { name: '1M', min: 43200 }
+  ];
+  let activeSym = 'XAU/USD', currentTF = 15, baseCandles = [];
+  let isDark = localStorage.getItem('tv_dark') === '1';
+  let candleColors = JSON.parse(localStorage.getItem('tv_colors') || '{"up":"#089981","down":"#f23645","wUp":"#089981","wDown":"#f23645"}');
+  if (isDark) document.body.classList.add('dark');
+
+  const wlContainer = document.getElementById('wlContainer');
+  SYMBOLS.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'wl-item';
+    div.innerHTML = `<div class="wl-left"><div class="wl-icon" style="background:${s.color}">${s.badge}</div><div><div class="wl-sym">${s.name}</div><div class="wl-desc">${s.desc}</div></div></div><div class="wl-right"><div class="wl-price" id="p_${s.name}">---</div><div class="wl-chg">Chart ➔</div></div>`;
+    div.onclick = () => { activeSym = s.id; document.getElementById('activeSymTitle').innerText = s.name; switchTab('chart'); loadData(); };
+    wlContainer.appendChild(div);
+  });
+
+  const tfBar = document.getElementById('tfBar');
+  TIMEFRAMES.forEach(tf => {
+    const btn = document.createElement('button');
+    btn.className = 'tf-btn' + (tf.min === currentTF ? ' active' : '');
+    btn.innerText = tf.name;
+    btn.onclick = () => {
+      document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const oldG = currentTF < 60 ? 'm' : 'h';
+      currentTF = tf.min;
+      const newG = currentTF < 60 ? 'm' : 'h';
+      if (oldG !== newG || !baseCandles.length) loadData();
+      else renderChart();
+    };
+    tfBar.appendChild(btn);
+  });
+
+  const chartEl = document.getElementById('chartContainer');
+  const chart = LightweightCharts.createChart(chartEl, {
+        
