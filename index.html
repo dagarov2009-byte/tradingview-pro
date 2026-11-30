@@ -6,12 +6,8 @@
   <title>Pro Forex</title>
   <script src="lightweight-charts.js"></script>
   <style>
-    :root {
-      --bg: #ffffff; --bg2: #f0f3fa; --text: #131722; --subtext: #787b86; --border: #e0e3eb; --accent: #2962ff;
-    }
-    body.dark {
-      --bg: #131722; --bg2: #1e222d; --text: #d1d4dc; --subtext: #787b86; --border: #2a2e39; --accent: #2962ff;
-    }
+    :root { --bg: #ffffff; --bg2: #f0f3fa; --text: #131722; --subtext: #787b86; --border: #e0e3eb; --accent: #2962ff; }
+    body.dark { --bg: #131722; --bg2: #1e222d; --text: #d1d4dc; --subtext: #787b86; --border: #2a2e39; --accent: #2962ff; }
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
     .screen { flex: 1; display: none; flex-direction: column; overflow: hidden; }
@@ -65,7 +61,7 @@
     <div class="chart-top">
       <div>
         <div class="sym-title"><span class="live-dot"></span> <span id="activeSymTitle">XAUUSD</span></div>
-        <div style="font-size:11px; color:var(--subtext);" id="statusText">Yuklanmoqda...</div>
+        <div style="font-size:11px; color:var(--subtext);" id="statusText">Tayyor</div>
       </div>
       <div style="display:flex; gap:6px;">
         <button class="icon-btn" onclick="openColorModal()">🎨 Shamlar</button>
@@ -99,6 +95,7 @@
 
 <script>
   const API_KEY = "43610fe245264afcbb34bd2de66592e0";
+  const HOST = "://twelvedata.com";
   const SYMBOLS = [
     { id: 'XAU/USD', name: 'XAUUSD', desc: 'Gold Spot / U.S. Dollar', color: '#f59e0b', badge: 'AU' },
     { id: 'EUR/USD', name: 'EURUSD', desc: 'Euro / U.S. Dollar', color: '#2962ff', badge: 'EU' },
@@ -116,7 +113,7 @@
     { name: 'D2', min: 2880 }, { name: 'D4', min: 5760 }, { name: 'W1', min: 10080 },
     { name: 'W2', min: 20160 }, { name: '1M', min: 43200 }
   ];
-  let activeSym = 'XAU/USD', currentTF = 15, baseCandles = [];
+  let activeSym = 'XAU/USD', currentTF = 15, baseCandles = [], chart = null, series = null;
   let isDark = localStorage.getItem('tv_dark') === '1';
   let candleColors = JSON.parse(localStorage.getItem('tv_colors') || '{"up":"#089981","down":"#f23645","wUp":"#089981","wDown":"#f23645"}');
   if (isDark) document.body.classList.add('dark');
@@ -147,6 +144,6 @@
     tfBar.appendChild(btn);
   });
 
-  const chartEl = document.getElementById('chartContainer');
-  const chart = LightweightCharts.createChart(chartEl, {
-        
+  function initChart() {
+    if (chart || typeof LightweightCharts === 'undefined') return;
+  
